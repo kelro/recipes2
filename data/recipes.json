@@ -93,6 +93,14 @@
     "source": "Blue Zones Official Recipes"
   },
   {
+    "title": "Candy-Cane Cookies",
+    "slug": "candy-cane-cookies",
+    "category": "Desserts",
+    "path": "recipes/candy-cane-cookies.html",
+    "author": "Liz Kelley's Recipes",
+    "source": "Family Recipe"
+  },
+  {
     "title": "Chicken Noodle Soup (Denise King)",
     "slug": "chicken-noodle-soup-denise-king",
     "category": "Soups & Stews",
@@ -463,6 +471,14 @@
     "path": "recipes/olivias-old-south-chicken-salad.html",
     "author": "Heather Johnson (The Food Hussy)",
     "source": "Adapted from thefoodhussy.com recipe"
+  },
+  {
+    "title": "Overnight Steel-cut Oats with Raspberries and Protein",
+    "slug": "overnight-steel-cut-oats-with-raspberries-and-protein",
+    "category": "Main Dishes",
+    "path": "recipes/overnight-steel-cut-oats-with-raspberries-and-protein.html",
+    "author": "ChatGPT",
+    "source": "ChatGPT"
   },
   {
     "title": "Paella (Chicken & Seafood)",
