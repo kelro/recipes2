@@ -409,6 +409,14 @@
     "source": "Personal Recipe"
   },
   {
+    "title": "Mashed Potatoes",
+    "slug": "mashed-potatoes",
+    "category": "Side Dishes",
+    "path": "recipes/mashed-potatoes.html",
+    "author": "Bobby Flay",
+    "source": "Bobby Flay"
+  },
+  {
     "title": "Mediterranean Chickpeas",
     "slug": "mediterranean-chickpeas",
     "category": "Beans",
