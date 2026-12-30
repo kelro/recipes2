@@ -94,3 +94,178 @@
   }
 
 }
+\n
+
+/* RECIPE PRINT REPAIR V4 — print only; screen appearance unchanged */
+@media print {
+    @page {
+        size: letter portrait;
+        margin: 0.55in;
+    }
+
+    html:root:root,
+    html:root:root body {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: white !important;
+        color: black !important;
+        color-scheme: light !important;
+        font-size: 10.5pt !important;
+        line-height: 1.24 !important;
+    }
+
+    html:root:root body :is(.layout, .recipe-layout, .recipe-grid, .container,
+        .wrapper, .content, .main-content, .recipe-content, .recipe-main,
+        .recipe-body, main, article) {
+        display: block !important;
+        position: static !important;
+        float: none !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        grid-template-columns: none !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+    }
+
+    html:root:root body :is(nav, aside, button, .sidebar, .browse-panel,
+        .controls, .actions, .print-button, .screen-only, .no-print,
+        .badge, .badges, .tag, .tags, .category-badge, .category-pill,
+        .recipe-badge, [data-recipe-cook-control], [id*="cook-mode"],
+        [id*="cookMode"], [class*="cook-mode"], [class*="cookMode"],
+        a[href*="/builder/"], a[href*="/editor/"]) {
+        display: none !important;
+    }
+
+    html:root:root body, html:root:root body * {
+        color: #000 !important;
+        -webkit-text-fill-color: #000 !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+    }
+
+    html:root:root body :is(.card, .panel, .box, .recipe-section,
+        .recipe-notes, .card-info-box, .nutrition-table-wrap) {
+        display: block !important;
+        position: static !important;
+        width: auto !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 0 6pt !important;
+        overflow: visible !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+    }
+
+    html:root:root body h1 {
+        font-size: 18pt !important;
+        line-height: 1.15 !important;
+        margin: 0 0 5pt !important;
+        font-weight: 700 !important;
+        break-after: avoid;
+    }
+
+    html:root:root body :is(h2, h3, .card-title) {
+        font-size: 12pt !important;
+        line-height: 1.15 !important;
+        font-weight: 700 !important;
+        margin: 7pt 0 3pt !important;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    html:root:root body :is(p, li, td, .recipe-notes, .card-info-box) {
+        font-size: 10.5pt !important;
+        line-height: 1.24 !important;
+        orphans: 2;
+        widows: 2;
+    }
+
+    html:root:root body p {
+        margin: 2pt 0 4pt !important;
+    }
+
+    html:root:root body :is(ul, ol) {
+        margin: 2pt 0 5pt !important;
+        padding-left: 1.3em !important;
+    }
+
+    html:root:root body li {
+        margin: 0 0 2pt !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        break-inside: avoid;
+    }
+
+    html:root:root body .nutrition-table {
+        width: 100% !important;
+        max-width: none !important;
+        border-collapse: collapse !important;
+        margin: 3pt 0 !important;
+    }
+
+    html:root:root body .nutrition-table :is(th, td) {
+        background: transparent !important;
+        font-size: 10pt !important;
+        line-height: 1.15 !important;
+        padding: 2pt 4pt !important;
+        border-bottom: 1px solid #bbb !important;
+    }
+
+    html:root:root body tr { break-inside: avoid; }
+    html:root:root body img { max-width: 100% !important; height: auto !important; }
+}
+
+/* RECIPE PRINT FINAL V5 */
+@media print {
+    /* Explicit specificity above the shared home-server color modes. */
+    html:not(#print-v5):not(#print-v5):not(#print-v5) body,
+    html:not(#print-v5):not(#print-v5):not(#print-v5) body * {
+        color: #000 !important;
+        -webkit-text-fill-color: #000 !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+    }
+    html:not(#print-v5):not(#print-v5):not(#print-v5) body :is(
+        button, [role="button"], nav, aside, .sidebar, .actions, .controls,
+        .screen-only, .no-print, [data-recipe-cook-control], .badge, .badges,
+        .tag, .tags, .pill, .category-pill, .category-badge, .category-chip,
+        [data-print-v5-hide]) {
+        display: none !important;
+    }
+    html:not(#print-v5):not(#print-v5):not(#print-v5) body :is(
+        .recipe-notes, .card-info-box, .notes-box, .notes-panel,
+        [data-print-v5-plain]) {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+    html:not(#print-v5):not(#print-v5):not(#print-v5) body :is(h1,h2,h3,.card-title) {
+        color: #000 !important;
+        font-weight: 700 !important;
+        break-after: avoid;
+    }
+}

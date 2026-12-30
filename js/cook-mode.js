@@ -9,6 +9,24 @@ function isRecipePage() {
 
 function injectButton() {
   const btn = document.createElement("button");
+  // RECIPE PRINT REPAIR V4: cook button
+  btn.setAttribute("data-recipe-cook-control", "");
+  let recipePrintDisplay = null;
+  window.addEventListener("beforeprint", () => {
+    if (recipePrintDisplay === null) {
+      recipePrintDisplay = [btn.style.getPropertyValue("display"),
+                            btn.style.getPropertyPriority("display")];
+    }
+    btn.style.setProperty("display", "none", "important");
+  });
+  window.addEventListener("afterprint", () => {
+    if (recipePrintDisplay === null) return;
+    const [value, priority] = recipePrintDisplay;
+    if (value) btn.style.setProperty("display", value, priority);
+    else btn.style.removeProperty("display");
+    recipePrintDisplay = null;
+  });
+
   btn.id = "cookModeBtn";   // ← THIS is the canonical ID
   btn.textContent = "🍳 Cook Mode";
 

@@ -229,3 +229,110 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.body.appendChild(btn);
 });
+
+/* RECIPE PRINT FINAL V5 — activated only while printing */
+;(() => {
+  if (window.__recipePrintFinalV5) return;
+  window.__recipePrintFinalV5 = true;
+  // The shared theme is linked after print.css on older recipes.
+  // Move only the print-only stylesheet to the end of the head.
+  function prepare() {
+    const head = document.head;
+    if (!head) return;
+    const link = Array.from(head.querySelectorAll('link[rel~="stylesheet"]'))
+      .find(el => { try { return new URL(el.href).pathname.endsWith('/print.css'); }
+                    catch (_) { return false; } });
+    if (link) {
+      link.media = 'print';
+      head.appendChild(link);
+    }
+  }
+  let saved = null;
+  const style = (el, key, value) => {
+    if (!saved.has(el)) saved.set(el, new Map());
+    const props = saved.get(el);
+    if (!props.has(key)) props.set(key, [el.style.getPropertyValue(key), el.style.getPropertyPriority(key)]);
+    el.style.setProperty(key, value, 'important');
+  };
+  const normalize = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const hide = el => {
+    // V4 already owns the temporary display style for its tagged Cook Mode button.
+    if (el && el.style && !el.hasAttribute('data-recipe-cook-control')) style(el, 'display', 'none');
+  };
+  const plain = el => {
+    if (!el || !el.style) return;
+    for (const [k,v] of Object.entries({
+      'background': 'transparent', 'border': '0', 'box-shadow': 'none', 'border-radius': '0'
+    })) style(el,k,v);
+  };
+  function category() {
+    const el = document.getElementById('recipe-data');
+    if (!el) return '';
+    try {
+      const raw = el.textContent;
+      let data;
+      try { data = JSON.parse(raw); }
+      catch (_) { data = JSON.parse(raw.replace(/&quot;/g,'"').replace(/&#x27;|&#39;|&apos;/g,"'").replace(/&amp;/g,'&')); }
+      return normalize(data.category);
+    } catch (_) { return ''; }
+  }
+  function enter() {
+    if (saved || !document.body) return;
+    saved = new Map();
+    const body = document.body;
+    for (const el of [body, ...body.querySelectorAll('*')]) {
+      if (!(el instanceof HTMLElement)) continue;
+      style(el, 'color', '#000');
+      style(el, '-webkit-text-fill-color', '#000');
+      style(el, 'text-shadow', 'none');
+      style(el, 'box-shadow', 'none');
+      style(el, 'opacity', '1');
+    }
+    body.querySelectorAll('button,[role="button"],nav,aside,.sidebar,.controls,.actions,.screen-only,.no-print,[data-recipe-cook-control]').forEach(hide);
+    // The actual Cook Mode button can be injected after page load.
+    body.querySelectorAll('a,button,[role="button"],span').forEach(el => {
+      if (/^(?:🍳\s*)?cook mode(?::\s*on)?$/i.test((el.textContent || '').trim())) {
+        hide(el.closest('button,a,[role="button"]') || el);
+      }
+    });
+    const cat = category();
+    const title = body.querySelector('h1');
+    const headingNodes = Array.from(body.querySelectorAll('h2,h3,h4,.card-title'));
+    const ingredients = headingNodes.find(el => normalize(el.textContent) === 'ingredients');
+    // Limit exact category matches to elements between title and ingredients.
+    // Never remove ingredient lines or recipe content.
+    if (cat && title && ingredients) {
+      body.querySelectorAll('a,span,div,p').forEach(el => {
+        if (el.children.length === 0 && normalize(el.textContent) === cat &&
+            (title.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+            (el.compareDocumentPosition(ingredients) & Node.DOCUMENT_POSITION_FOLLOWING)) hide(el);
+      });
+    }
+    body.querySelectorAll('.recipe-notes,.card-info-box,.notes-box,.notes-panel').forEach(plain);
+    const notes = headingNodes.find(el => normalize(el.textContent) === 'notes');
+    if (notes) {
+      // Older recipes: Notes are in the next sibling box.
+      const content = notes.nextElementSibling;
+      if (content && !/^H[1-6]$/.test(content.tagName) && !content.querySelector('h1,h2,h3,h4')) {
+        plain(content);
+        content.querySelectorAll('.card,.box,.panel,.recipe-notes,.card-info-box').forEach(plain);
+      }
+    }
+  }
+  function leave() {
+    if (!saved) return;
+    for (const [el, props] of saved) {
+      for (const [key,[value,priority]] of props) {
+        if (value) el.style.setProperty(key,value,priority);
+        else el.style.removeProperty(key);
+      }
+    }
+    saved = null;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',prepare,{once:true});
+  else prepare();
+  window.addEventListener('beforeprint',enter);
+  window.addEventListener('afterprint',leave);
+  const media = window.matchMedia('print');
+  if (media.addEventListener) media.addEventListener('change',e => e.matches ? enter() : leave());
+})();
