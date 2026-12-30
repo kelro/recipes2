@@ -1,0 +1,39 @@
+
+@media screen {
+    :root {
+        color-scheme: light !important;
+    }
+
+    html, body {
+        background: #f5f6f8 !important;
+        color: #344054 !important;
+    }
+
+    .card, .recipe-section, .sidebar,
+    .recipe-notes, .card-info-box,
+    .sidebar details, .sidebar summary {
+        background: #ffffff !important;
+        color: #344054 !important;
+        border-color: #dfe3e8 !important;
+    }
+
+    .card-title, .recipe-section h2,
+    .recipe-section h3, .sidebar h2,
+    .recipe-section li, .recipe-section p {
+        color: #344054 !important;
+    }
+
+    input, select {
+        background: #ffffff !important;
+        color: #344054 !important;
+        border-color: #d0d5dd !important;
+    }
+
+    a[href*="/builder/"],
+    a[href*="/editor/"],
+    a[href*="recipe-builder"],
+    a[href*="recipe-editor"],
+    [hidden] {
+        display: none !important;
+    }
+}

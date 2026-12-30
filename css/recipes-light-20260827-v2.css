@@ -1,6 +1,6 @@
 /* Home Server recipe palette (screen only) */
-@import url("/_shared/home-color-modes.css?v=linear2") screen;
-@import url("recipe-theme.css?v=20261229-1") screen;
+
+
 
 /* Layout wrapper */
 .layout {

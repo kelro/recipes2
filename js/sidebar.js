@@ -73,7 +73,7 @@
       if (nav && !nav.querySelector(".recipe-edit-link")) {
         const edit = document.createElement("a");
         edit.className = "recipe-edit-link";
-        edit.href = `/home/recipes/builder/?edit=${encodeURIComponent(currentItem.slug)}`;
+        edit.hidden = true;
         edit.textContent = "Edit Recipe";
         nav.append(edit);
       }
