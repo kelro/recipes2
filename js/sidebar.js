@@ -1,3 +1,25 @@
+/* Recipe theme sync: honor the dashboard mode on embedded and standalone pages. */
+(() => {
+  const key = 'home-server-color-mode';
+  const valid = ['light', 'soft-gray', 'dark'];
+  function sync() {
+    let mode = 'soft-gray';
+    try { mode = localStorage.getItem(key) || mode; } catch (_) {}
+    try {
+      if (parent !== window) mode = parent.document.documentElement.dataset.homeColorMode || mode;
+    } catch (_) {}
+    document.documentElement.dataset.homeColorMode = valid.includes(mode) ? mode : 'soft-gray';
+  }
+  sync();
+  window.addEventListener('storage', e => { if (e.key === key || e.key === null) sync(); });
+  window.addEventListener('pageshow', sync);
+  try {
+    if (parent !== window) new MutationObserver(sync).observe(parent.document.documentElement, {
+      attributes: true, attributeFilter: ['data-home-color-mode']
+    });
+  } catch (_) {}
+})();
+
 (async function () {
   const sidebar = document.getElementById("sidebarContent");
   const search = document.getElementById("recipeSearch");
