@@ -170,12 +170,10 @@
 })();
 
 /* =====================================================
-   Cook Mode — iOS-SAFE, Desktop-SAFE
+   Cook Mode — Screen Wake Lock (secure context, feature detection)
    ===================================================== */
 document.addEventListener("DOMContentLoaded", () => {
   if (document.getElementById("cookModeBtn")) return;
-
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
   const btn = document.createElement("button");
   btn.id = "cookModeBtn";
@@ -197,36 +195,97 @@ document.addEventListener("DOMContentLoaded", () => {
   btn.style.cursor = "pointer";
 
   let wakeLock = null;
-  let enabled = false;
+  let wanted = false;
+  let pending = false;
+  let detail = "";
 
-  btn.addEventListener("click", async () => {
-    if (isIOS || !("wakeLock" in navigator)) {
-      alert(
-        "Cook Mode on iPhone\n\n" +
-        "iOS does not allow browsers to keep the screen awake.\n\n" +
-        "Workaround:\n" +
-        "Settings → Display & Brightness → Auto-Lock → Never\n\n" +
-        "Turn it back on after cooking."
-      );
+  const unsupported = () => !window.isSecureContext
+    ? "HTTPS required"
+    : !navigator.wakeLock || typeof navigator.wakeLock.request !== "function"
+      ? "Not supported" : "";
+  const locked = () => !!wakeLock && !wakeLock.released;
+
+  function render() {
+    const unavailable = unsupported();
+    const state = unavailable || (locked() ? "ON" : wanted
+      ? (pending ? "Starting…" : "Paused") : "OFF");
+    btn.textContent = "🍳 Cook Mode: " + state;
+    btn.setAttribute("aria-pressed", String(locked()));
+    btn.title = detail || (locked()
+      ? "Screen stays awake while this page is visible. Tap to turn off."
+      : wanted ? "Wake lock paused. Tap to turn off, or return to this tab to retry."
+      : unavailable || "Tap to keep the screen awake.");
+  }
+
+  async function release() {
+    const old = wakeLock;
+    wakeLock = null;
+    render();
+    if (old && !old.released) {
+      try { await old.release(); }
+      catch (err) { console.warn("Cook Mode release:", err); }
+    }
+  }
+
+  async function acquire() {
+    if (!wanted || pending || locked() || unsupported()
+        || document.visibilityState !== "visible") return;
+    pending = true;
+    detail = "";
+    render();
+    try {
+      const next = await navigator.wakeLock.request("screen");
+      if (!wanted || document.visibilityState !== "visible") {
+        if (!next.released) await next.release();
+        return;
+      }
+      wakeLock = next;
+      next.addEventListener("release", () => {
+        if (wakeLock !== next) return;
+        wakeLock = null;
+        detail = "Wake lock released by the device. Toggle off and on to retry.";
+        render();
+      });
+    } catch (err) {
+      console.warn("Cook Mode request:", err);
+      if (wanted && document.visibilityState === "visible") {
+        wanted = false;
+        detail = "Wake lock was not granted. Check Low Power Mode, battery, and browser settings.";
+        alert(detail + " (" + (err.name || "Error") + ")");
+      }
+    } finally {
+      pending = false;
+      render();
+    }
+  }
+
+  btn.addEventListener("click", () => {
+    const unavailable = unsupported();
+    if (unavailable) {
+      alert(unavailable === "HTTPS required"
+        ? "Open this recipe using its HTTPS address to enable Cook Mode."
+        : "This browser does not expose Screen Wake Lock. Update Chrome and iOS, or temporarily adjust Auto-Lock in Settings.");
       return;
     }
-
-    try {
-      if (!enabled) {
-        wakeLock = await navigator.wakeLock.request("screen");
-        btn.textContent = "🍳 Cook Mode: ON";
-        enabled = true;
-      } else {
-        await wakeLock.release();
-        wakeLock = null;
-        btn.textContent = "🍳 Cook Mode";
-        enabled = false;
-      }
-    } catch (err) {
-      console.error("Wake Lock error:", err);
-    }
+    wanted = !wanted;
+    detail = "";
+    if (wanted) acquire();
+    else release();
+    render();
   });
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") acquire();
+    else release();
+  });
+  window.addEventListener("pagehide", () => {
+    wanted = false;
+    detail = "";
+    release();
+  });
+  window.addEventListener("pageshow", render);
+
+  render();
   document.body.appendChild(btn);
 });
 
