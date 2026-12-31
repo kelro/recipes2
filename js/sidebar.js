@@ -289,6 +289,32 @@ document.addEventListener("DOMContentLoaded", () => {
   document.body.appendChild(btn);
 });
 
+/* RECIPE MOBILE PRINT HELP V1 — leave desktop printing unchanged */
+;(() => {
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!isAppleMobile || window.__recipeMobilePrintHelpV1) return;
+  window.__recipeMobilePrintHelpV1 = true;
+
+  // Existing recipe templates call window.print() in an inline handler.
+  // Intercept only that handler on iOS/iPadOS; leave every other control alone.
+  document.addEventListener("click", event => {
+    const target = event.target;
+    const button = target && target.closest &&
+      target.closest('button[onclick],a[onclick],input[onclick],[role="button"][onclick]');
+    if (!button || !/^\s*(?:return\s+)?window\.print\s*\(\s*\)\s*;?\s*$/.test(button.getAttribute("onclick") || "")) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    window.alert(
+      "Print this recipe from your iPhone or iPad:\n\n" +
+      "1. Tap the browser's Share icon (or open its menu and choose Share).\n" +
+      "2. Scroll down and select Print.\n" +
+      "3. Select your AirPrint printer and tap Print."
+    );
+  }, true);
+})();
+
 /* RECIPE PRINT FINAL V5 — activated only while printing */
 ;(() => {
   if (window.__recipePrintFinalV5) return;
