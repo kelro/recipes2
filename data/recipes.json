@@ -259,6 +259,14 @@
     "source": "Original wellness drink formulation"
   },
   {
+    "title": "Green Goddess Hummus",
+    "slug": "green-goddess-hummus",
+    "category": "Appetizers",
+    "path": "recipes/green-goddess-hummus.html",
+    "author": "South Your Mouth",
+    "source": "https://hurstbeans.com/recipes/green-goddess-hummus"
+  },
+  {
     "title": "Green Smoothie",
     "slug": "green-smoothie",
     "category": "Beverages",
@@ -359,6 +367,14 @@
     "path": "recipes/instant-pot-pulled-pork.html",
     "author": "Nichole at The Salty Marshmallow",
     "source": "https://thesaltymarshmallow.com/"
+  },
+  {
+    "title": "Instant Pot Split Pea Soup",
+    "slug": "instant-pot-split-pea-soup",
+    "category": "Soups & Stews",
+    "path": "recipes/instant-pot-split-pea-soup.html",
+    "author": "Melissa Griffiths – Bless This Mess",
+    "source": "https://hurstbeans.com/recipes/instant-pot-split-pea-soup"
   },
   {
     "title": "Lemon and Herb Roasted Potatoes",
@@ -607,6 +623,22 @@
     "source": "Blue Zones Official Recipes"
   },
   {
+    "title": "Slow Cooker Cheddar, Bacon & Bean Soup",
+    "slug": "slow-cooker-cheddar-bacon-bean-soup",
+    "category": "Soups & Stews",
+    "path": "recipes/slow-cooker-cheddar-bacon-bean-soup.html",
+    "author": "365 Days of Slow Cooking",
+    "source": "https://hurstbeans.com/recipes/slow-cooker-cheddar-bacon-bean-soup"
+  },
+  {
+    "title": "Slow Cooker Cowboy Beans",
+    "slug": "slow-cooker-cowboy-beans",
+    "category": "Main Dishes",
+    "path": "recipes/slow-cooker-cowboy-beans.html",
+    "author": "$5 Dinners",
+    "source": "https://hurstbeans.com/recipes/slow-cooker-cowboy-beans"
+  },
+  {
     "title": "Slow Cooker Split Pea Soup",
     "slug": "slow-cooker-split-pea-soup",
     "category": "Soups & Stews",
@@ -708,6 +740,13 @@
     "path": "recipes/best-ever-veggie-enchiladas.html",
     "author": "Joy Shull",
     "source": "Adapted from buildyourbite.com recipe"
+  },
+  {
+    "title": "The Picky Bowl – Athens, Greece",
+    "slug": "the-picky-bowl-athens-greece",
+    "category": "Main Dishes",
+    "path": "recipes/the-picky-bowl-athens-greece.html",
+    "source": "Inspired by The Picky, Athens, Greece — https://thepicky.gr/menu/"
   },
   {
     "title": "Turmeric Latte — Foamy Golden Milk",
