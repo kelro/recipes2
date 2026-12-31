@@ -251,6 +251,13 @@
     "source": "Personal recipe inspired by Galway, Ireland"
   },
   {
+    "title": "Garlic Butter Shrimp Scampi Pasta",
+    "slug": "garlic-butter-shrimp-scampi-pasta",
+    "category": "Main Dishes",
+    "path": "recipes/garlic-butter-shrimp-scampi-pasta.html",
+    "source": "ChatGPT"
+  },
+  {
     "title": "Golden Spice Wellness Drink",
     "slug": "golden-spice-wellness-drink",
     "category": "Beverages",
@@ -659,6 +666,14 @@
     "path": "recipes/soothing-herbal-cough-mucus-tea.html",
     "author": "Ronald Kelley",
     "source": "Traditional herbal cough and throat remedy"
+  },
+  {
+    "title": "Spaghetti with Mussels, Clams and Shrimp",
+    "slug": "spaghetti-with-mussels-clams-and-shrimp",
+    "category": "Main Dishes",
+    "path": "recipes/spaghetti-with-mussels-clams-and-shrimp.html",
+    "author": "Marcia Kiesel (Food & Wine)",
+    "source": "https://www.foodandwine.com/recipes/spaghetti-mussels-clams-and-shrimp"
   },
   {
     "title": "Spanish Paella with Chicken and Seafood",
