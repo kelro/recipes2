@@ -247,7 +247,7 @@
       if (search.value.trim()) render(search.value);
     }
 
-    search.placeholder = "Search title, author, ingredient…";
+    search.placeholder = "Title, author, source, ingredient…";
     search.setAttribute("aria-label", "Search recipes by title, author, ingredient, category, or source");
     // END EXPANDED RECIPE SEARCH v1
 
@@ -312,7 +312,7 @@
         </p>
         <ul class="text-muted">
           <li>Browse by category on the left</li>
-          <li>Search by name or ingredient</li>
+          <li>Search by recipe title, ingredient, author, source, or category</li>
           <li>Click any recipe for a clean, printable format</li>
         </ul>
       `;
