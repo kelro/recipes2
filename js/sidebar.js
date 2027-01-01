@@ -1,3 +1,44 @@
+// BEGIN PUBLIC RECIPE WEB ANALYTICS v1
+(() => {
+  // Only measure the public GitHub Pages deployment; never the private Mac site.
+  if (location.protocol !== 'https:' || location.hostname !== 'kelro.github.io') return;
+  const path = location.pathname;
+  if (!(path === '/recipes2' || path === '/recipes2/' || path === '/recipes2/index.html' ||
+      /^\/recipes2\/recipes\/[^/]+\.html$/i.test(path))) return;
+  // Browser-local opt-out (not an identifier, and never sent to Cloudflare).
+  const key = 'recipes2-analytics-disabled';
+  const url = new URL(location.href);
+  const preference = url.searchParams.get('analytics');
+  let disabled = false;
+  try {
+    if (preference === 'off') localStorage.setItem(key, '1');
+    else if (preference === 'on') localStorage.removeItem(key);
+    disabled = localStorage.getItem(key) === '1';
+  } catch (_) {
+    // Respect privacy settings if storage access is blocked.
+    if (preference === 'off' || preference === 'on') {
+      window.alert('Your browser prevented saving the analytics preference. Tracking is off for this page.');
+    }
+    return;
+  }
+  if (preference === 'off' || preference === 'on') {
+    url.searchParams.delete('analytics');
+    try { history.replaceState(history.state, '', url.href); } catch (_) {}
+    window.alert(disabled ? 'Recipe analytics are now OFF for this browser.' : 'Recipe analytics are now ON for this browser.');
+  }
+  if (disabled) return;
+  // Prevent duplicate loads and respect browser-level opt-outs.
+  if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
+      window.doNotTrack === '1') return;
+  if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) return;
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.setAttribute('data-cf-beacon', JSON.stringify({token: '0209307f26c14856b14c7f05d957519a'}));
+  (document.body || document.head).appendChild(beacon);
+})();
+// END PUBLIC RECIPE WEB ANALYTICS v1
+
 /* Recipe theme sync: honor the dashboard mode on embedded and standalone pages. */
 (() => {
   const key = 'home-server-color-mode';
