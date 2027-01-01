@@ -78,6 +78,17 @@
     content.classList.add('recipe-mobile-content');
     if (!browse.id) browse.id = 'recipeBrowsePanel';
 
+    // Keep the recipe-first mobile layout, but skip the redundant Browse button
+    // whenever an All Recipes link already provides a route back to search.
+    const hasAllRecipes = Array.from(nav.querySelectorAll('a[href]')).some(link =>
+      link.textContent.trim().replace(/\s+/g, ' ').toLowerCase() === 'all recipes'
+      && !link.getAttribute('href').startsWith('#'));
+    if (hasAllRecipes) {
+      document.body.dataset.recipeMobileView = 'recipe';
+      document.documentElement.classList.add('recipe-mobile-ready');
+      return mq;
+    }
+
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'recipe-mobile-browse';
