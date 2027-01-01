@@ -580,3 +580,209 @@ document.addEventListener("DOMContentLoaded", () => {
   const media = window.matchMedia('print');
   if (media.addEventListener) media.addEventListener('change',e => e.matches ? enter() : leave());
 })();
+
+// BEGIN RECIPE NUTRITION FACTS v1
+(() => {
+  "use strict";
+  // FDA adult/general label reference values, not personalized targets.
+  // https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels
+  const fields = [
+    ["Calories", "calories|energy", "kcal", null, 0],
+    ["Total Fat", "total fats?|fat", "g", 78, 0],
+    ["Saturated Fat", "saturated fats?", "g", 20, 1],
+    ["Trans Fat", "trans fats?", "g", null, 1],
+    ["Cholesterol", "cholesterol", "mg", 300, 0],
+    ["Sodium", "sodium", "mg", 2300, 0],
+    ["Total Carbohydrate", "total carbohydrates?|carbohydrates?|carbs", "g", 275, 0],
+    ["Dietary Fiber", "dietary fib(?:er|re)|fiber|fibre", "g", 28, 1],
+    ["Total Sugars", "total sugars?|sugars?", "g", null, 1],
+    ["Added Sugars", "(?:includes )?added sugars?", "g", 50, 2],
+    ["Protein", "protein", "g", null, 0],
+    ["Vitamin D", "vitamin d", "mcg", 20, 0],
+    ["Calcium", "calcium", "mg", 1300, 0],
+    ["Iron", "iron", "mg", 18, 0],
+    ["Potassium", "potassium", "mg", 4700, 0],
+    ["Vitamin A", "vitamin a", "mcg", 900, 0],
+    ["Vitamin C", "vitamin c", "mg", 90, 0],
+    ["Magnesium", "magnesium", "mg", 420, 0],
+    ["Zinc", "zinc", "mg", 11, 0],
+    ["Phosphorus", "phosphorus", "mg", 1250, 0],
+    ["Thiamin (B1)", "thiamin(?:e)?(?: \\(b1\\))?", "mg", 1.2, 0],
+    ["Riboflavin (B2)", "riboflavin(?: \\(b2\\))?", "mg", 1.3, 0],
+    ["Niacin (B3)", "niacin(?: \\(b3\\))?", "mg", 16, 0],
+    ["Vitamin B6", "vitamin b6", "mg", 1.7, 0],
+    ["Folic Acid (B9)", "(?:folic acid|folate)(?: \\(b9\\))?", "mcg", null, 0],
+    ["Vitamin B12", "vitamin b12", "mcg", 2.4, 0],
+    ["Vitamin E", "vitamin e", "mg", 15, 0],
+    ["Vitamin K", "vitamin k", "mcg", 120, 0]
+  ];
+  const aliases = fields.map(f => f[1]).join("|");
+  const matchLine = new RegExp("^(" + aliases + ")\\s*:?\\s*(.+)$", "i");
+  const num = "(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]+)?";
+  const amountRE = new RegExp("^(" + num + ")\\s*(kcal|calories?|cal|mcg|µg|μg|mg|g|iu)?(?:\\s+(" + num + ")\\s*%)?$", "i");
+  const pctOnlyRE = new RegExp("^(" + num + ")\\s*%$");
+  const numeric = n => Number(n.replace(/,/g, ""));
+  function parse(text, notes = "") {
+    const result = { rows: {}, size: "", servings: "", perServing: false, source: [], estimated: false };
+    // Split packed lists only before recognized nutrient names; do not split 1,000 mg.
+    const lines = text.replace(/\r/g, "").replace(new RegExp(",\\s*(?=(?:" + aliases + ")\\s*:)", "gi"), "\n")
+      .split(/[\n|]/).map(s => s.trim()).filter(Boolean);
+    for (const line of lines) {
+      let m;
+      if (/^(?:nutrition(?:al)? (?:facts|information)|%\s*daily value\*?|[─━]+)$/i.test(line)) continue;
+      if (m = line.match(/^(?:servings\s*:\s*|serves\s+)(\d+(?:\.\d+)?)$/i)) {
+        if (result.servings && result.servings !== m[1]) return null;
+        result.servings = m[1]; result.perServing = true; continue;
+      }
+      if (m = line.match(/^serving size\s*:?\s+(.+)$/i)) {
+        if (result.size && result.size !== m[1]) return null;
+        result.size = m[1]; result.perServing = true; continue;
+      }
+      if (m = line.match(/^(?:(estimated)\s+)?(?:nutrition\s+)?(?:amount\s+)?per\s+(?:published\s+)?serving(?:\s*\((.+)\))?\s*:?$/i)) {
+        result.perServing = true; result.estimated ||= Boolean(m[1]);
+        if (m[2]) { if (result.size && result.size !== m[2]) return null; result.size = m[2]; }
+        continue;
+      }
+      if (/^Source:\s+.+$/i.test(line)) { result.source.push(line); continue; }
+      m = line.match(matchLine);
+      // Deliberately retain legacy display for ranges, mixed serving bases,
+      // alternate preparations, unclear notes, or unsupported units.
+      if (!m) return null;
+      const f = fields.find(field => new RegExp("^(?:" + field[1] + ")$", "i").test(m[1]));
+      if (!f || Object.prototype.hasOwnProperty.call(result.rows, f[0])) return null;
+      const raw = m[2].trim();
+      const a = raw.match(amountRE), p = raw.match(pctOnlyRE);
+      if (!a && !p) return null;
+      if (p) { if (f[0] === "Calories") return null; result.rows[f[0]] = { amount: "", dv: numeric(p[1]), supplied: true }; continue; }
+      const n = numeric(a[1]);
+      if (!Number.isFinite(n) || n < 0) return null;
+      let unit = (a[2] || "").toLowerCase().replace(/[µμ]g/, "mcg");
+      if (f[0] === "Calories") {
+        if (unit && !/^(kcal|calories?|cal)$/.test(unit) || a[3]) return null;
+        result.rows.Calories = { amount: a[1] }; continue;
+      }
+      if (!unit) return null;
+      const factor = {g: 1000, mg: 1, mcg: 0.001};
+      let dv = a[3] ? numeric(a[3]) : null;
+      if (dv === null && f[3] !== null && factor[unit] && factor[f[2]]) {
+        dv = Math.round((n * factor[unit] / factor[f[2]]) / f[3] * 100);
+      }
+      result.rows[f[0]] = { amount: a[1] + " " + unit, dv, supplied: Boolean(a[3]) };
+    }
+    if (!result.rows.Calories || Object.keys(result.rows).length < 3) return null;
+    if (!result.perServing) {
+      for (const row of Object.values(result.rows)) if (!row.supplied) row.dv = null;
+    }
+    if (!result.servings && result.perServing) {
+      const servings = [...notes.matchAll(/^\s*Servings:\s*(\d+(?:\.\d+)?)\s*$/gim)];
+      if (servings.length === 1) result.servings = servings[0][1];
+    }
+    return result;
+  }
+  function fromBox(box) {
+    const copy = box.cloneNode(true);
+    copy.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
+    return copy.textContent;
+  }
+  const css = `
+    html body .recipe-nf {
+      box-sizing:border-box; max-width:350px; width:100%; margin:4px 0 10px;
+      background:var(--home-surface,#fff) !important; color:var(--home-text,#111) !important;
+      border:3px solid currentColor !important; padding:9px 10px; font-family:Arial,Helvetica,sans-serif;
+      font-size:15px; line-height:1.27; border-radius:2px; text-align:left;
+    }
+    html body .recipe-nf * { color:inherit !important; box-sizing:border-box; }
+    .recipe-nf .nf-heading {font-size:clamp(29px,8vw,42px); font-weight:900; line-height:1.02; letter-spacing:-1.4px; margin:0; padding:0 0 5px; border-bottom:1px solid currentColor;}
+    .recipe-nf .nf-serving {padding:4px 0; }
+    .recipe-nf .nf-size {font-weight:700; }
+    .recipe-nf .nf-calories {border-top:10px solid currentColor; border-bottom:5px solid currentColor; padding:5px 0 4px;}
+    .recipe-nf .nf-amount {font-size:13px;font-weight:700;}
+    .recipe-nf .nf-calrow {display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:27px;font-weight:800;}
+    .recipe-nf .nf-calrow strong {font-size:39px;line-height:1.1;}
+    .recipe-nf .nf-dv {font-size:12px;text-align:right;font-weight:700;padding:5px 0 2px;}
+    .recipe-nf .nf-row {display:flex;justify-content:space-between;gap:7px;align-items:baseline;border-top:1px solid currentColor;padding:4px 0;}
+    .recipe-nf .nf-row.nf-indent-1 {margin-left:14px;}
+    .recipe-nf .nf-row.nf-indent-2 {margin-left:26px;}
+    .recipe-nf .nf-row.nf-vitamins {border-top:5px solid currentColor;}
+    .recipe-nf .nf-pct {font-weight:700;flex-shrink:0;}
+    .recipe-nf .nf-foot {border-top:5px solid currentColor;font-size:11px;padding-top:5px;line-height:1.35;}
+    .recipe-nf-original {margin-top:8px; font-size:13px;}
+    .recipe-nf-original summary {cursor:pointer;}
+    .recipe-nf-source {font-size:12px; margin:4px 0 8px; max-width:60ch;}
+    @media print {
+      html body .recipe-nf {background:#fff !important;color:#000 !important;border-color:#000 !important; max-width:3.15in; break-inside:avoid; page-break-inside:avoid; font-size:10pt;}
+      .recipe-nf .nf-heading {font-size:27pt;}
+      .recipe-nf .nf-calrow {font-size:20pt;}
+      .recipe-nf .nf-calrow strong {font-size:28pt;}
+      .recipe-nf .nf-row {padding:2px 0;}
+      .recipe-nf-original {display:none !important;}
+    }
+  `;
+  function elt(tag, cls, text) {
+    const element = document.createElement(tag);
+    if (cls) element.className = cls;
+    if (text != null) element.textContent = text;
+    return element;
+  }
+  function render(parsed) {
+    const panel = elt("section", "recipe-nf");
+    panel.setAttribute("aria-label", "Nutrition Facts");
+    panel.append(elt("h3", "nf-heading", "Nutrition Facts"));
+    const serving = elt("div", "nf-serving");
+    if (parsed.servings) serving.append(elt("div", "", parsed.servings + " servings"));
+    if (parsed.size) serving.append(elt("div", "nf-size", "Serving size  " + parsed.size));
+    else if (parsed.perServing) serving.append(elt("div", "nf-size", "Serving size not specified"));
+    else serving.append(elt("div", "nf-size", "Serving basis not specified"));
+    panel.append(serving);
+    const calories = elt("div", "nf-calories");
+    calories.append(elt("div", "nf-amount", parsed.perServing ? "Amount per serving" : "Amount as provided"));
+    const calrow = elt("div", "nf-calrow");
+    calrow.append(elt("span", "", "Calories"), elt("strong", "", parsed.rows.Calories.amount));
+    calories.append(calrow); panel.append(calories, elt("div", "nf-dv", "% Daily Value*"));
+    let vitaminDivider = false;
+    for (const [index, f] of fields.entries()) {
+      const name = f[0], data = parsed.rows[name];
+      if (index === 0 || !data) continue;
+      const row = elt("div", "nf-row" + (f[4] ? " nf-indent-" + f[4] : ""));
+      if (index >= 11 && !vitaminDivider) { row.classList.add("nf-vitamins"); vitaminDivider = true; }
+      const left = elt("span");
+      left.append(elt(f[4] ? "span" : "strong", "", name));
+      if (data.amount) left.append(document.createTextNode(" " + data.amount));
+      row.append(left);
+      if (data.dv !== null && data.dv !== undefined) row.append(elt("span", "nf-pct", data.dv + "%"));
+      panel.append(row);
+    }
+    panel.append(elt("div", "nf-foot", "* Daily values are as supplied or estimated from FDA reference values. Missing nutrients are not listed; this does not mean zero." + (!parsed.perServing ? " Serving basis was not provided." : "")));
+    return panel;
+  }
+  function mount() {
+    const cards = [...document.querySelectorAll("main.layout .card")];
+    const title = card => (card.querySelector(".card-title")?.textContent || "").trim();
+    const notes = cards.find(c => /^notes$/i.test(title(c)));
+    const notesText = notes?.querySelector(".card-info-box") ? fromBox(notes.querySelector(".card-info-box")) : "";
+    for (const card of cards) {
+      if (!/^(?:nutrition facts|nutritional information|nutrition information)$/i.test(title(card))) continue;
+      const original = card.querySelector(".card-info-box");
+      if (!original || card.querySelector(".recipe-nf")) continue;
+      const parsed = parse(fromBox(original), notesText);
+      if (!parsed) continue;
+      if (!document.getElementById("recipe-nf-style")) {
+        const style = elt("style"); style.id = "recipe-nf-style"; style.textContent = css; document.head.append(style);
+      }
+      const panel = render(parsed);
+      const details = elt("details", "recipe-nf-original");
+      details.append(elt("summary", "", "Original nutrition information"));
+      original.before(panel);
+      if (parsed.source.length) panel.after(elt("div", "recipe-nf-source", parsed.source.join(" ")));
+      original.before(details);
+      details.append(original);
+    }
+  }
+  // Run after recipe HTML (including nutrition and notes) has been parsed.
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once:true});
+    else mount();
+  }
+  if (typeof module !== "undefined" && module.exports) module.exports = {parse};
+})();
+// END RECIPE NUTRITION FACTS v1

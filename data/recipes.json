@@ -46,6 +46,14 @@
     "source": "Personal recipe"
   },
   {
+    "title": "Balsamic Chicken with Mushrooms (Diabetes Friendly)",
+    "slug": "balsamic-chicken-with-mushrooms-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/balsamic-chicken-with-mushrooms-diabetes-friendly.html",
+    "author": "Lara Rondinelli Hamilton, RD, LDN, CDE and Jennifer Bucko Lamplough",
+    "source": "https://diabetesfoodhub.org/recipes/balsamic-chicken-mushrooms"
+  },
+  {
     "title": "Banana Oatmeal Cookies",
     "slug": "banana-oatmeal-cookies",
     "category": "Snacks",
@@ -67,6 +75,14 @@
     "path": "recipes/best-turkey-meatloaf.html",
     "author": "Adam Gallagher",
     "source": "Inspired Taste"
+  },
+  {
+    "title": "Black Bean and Quinoa Mason Jar Salad (Diabetes Friendly)",
+    "slug": "black-bean-and-quinoa-mason-jar-salad-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/black-bean-and-quinoa-mason-jar-salad-diabetes-friendly.html",
+    "author": "American Diabetes Association — Diabetes Food Hub",
+    "source": "https://diabetesfoodhub.org/recipes/black-bean-quinoa-mason-jar-salad"
   },
   {
     "title": "Black Bean Soup",
@@ -101,10 +117,26 @@
     "source": "Family Recipe"
   },
   {
+    "title": "Cauliflower Fried Rice (Diabetes Friendly)",
+    "slug": "cauliflower-fried-rice-diabetes-friendly",
+    "category": "Side Dishes",
+    "path": "recipes/cauliflower-fried-rice-diabetes-friendly.html",
+    "author": "Lara Rondinelli Hamilton, RD, LDN, CDE and Jennifer Bucko Lamplough",
+    "source": "https://diabetesfoodhub.org/recipes/cauliflower-fried-rice?page=1"
+  },
+  {
     "title": "Chicken Noodle Soup (Denise King)",
     "slug": "chicken-noodle-soup-denise-king",
     "category": "Soups & Stews",
     "path": "recipes/chicken-noodle-soup-denise-king.html"
+  },
+  {
+    "title": "Chickpea Salad with Creamy Tahini Dressing (Diabetes Friendly)",
+    "slug": "chickpea-salad-with-creamy-tahini-dressing-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/chickpea-salad-with-creamy-tahini-dressing-diabetes-friendly.html",
+    "author": "American Diabetes Association — Diabetes Food Hub",
+    "source": "https://diabetesfoodhub.org/recipes/chickpea-salad-creamy-tahini-dressing"
   },
   {
     "title": "Chillbox-style Natural Frozen Yogurt",
@@ -189,6 +221,14 @@
     "source": "Blue Zones Official Recipes"
   },
   {
+    "title": "Creamy Chicken Apple Salad (Diabetes Friendly)",
+    "slug": "creamy-chicken-apple-salad-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/creamy-chicken-apple-salad-diabetes-friendly.html",
+    "author": "Jen Bucko and Lara Hamilton",
+    "source": "https://diabetesfoodhub.org/recipes/creamy-chicken-apple-salad"
+  },
+  {
     "title": "Cuban Black Beans",
     "slug": "cuban-black-beans",
     "category": "Beans",
@@ -243,6 +283,14 @@
     "source": "Personal recipe"
   },
   {
+    "title": "Fish Tacos (Diabetes Friendly)",
+    "slug": "fish-tacos-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/fish-tacos-diabetes-friendly.html",
+    "author": "Lara Rondinelli Hamilton, RD, LDN, CDE and Jennifer Bucko Lamplough",
+    "source": "https://diabetesfoodhub.org/recipes/fish-tacos"
+  },
+  {
     "title": "Galway Pie Maker – Slow-Braised Beef & Stout Pie",
     "slug": "galway-pie-maker-beef-stout-wild-rice",
     "category": "Main Dishes",
@@ -258,12 +306,28 @@
     "source": "ChatGPT"
   },
   {
+    "title": "Ginger-Infused Oatmeal (Diabetes Friendly)",
+    "slug": "ginger-infused-oatmeal-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/ginger-infused-oatmeal-diabetes-friendly.html",
+    "author": "Emily Weeks, RDN, LD",
+    "source": "https://diabetesfoodhub.org/recipes/ginger-infused-oatmeal"
+  },
+  {
     "title": "Golden Spice Wellness Drink",
     "slug": "golden-spice-wellness-drink",
     "category": "Beverages",
     "path": "recipes/golden-spice-wellness-drink.html",
     "author": "Ronald Kelley",
     "source": "Original wellness drink formulation"
+  },
+  {
+    "title": "Greek Yogurt Berry Parfait (Diabetes Friendly)",
+    "slug": "greek-yogurt-berry-parfait-diabetes-friendly",
+    "category": "Desserts",
+    "path": "recipes/greek-yogurt-berry-parfait-diabetes-friendly.html",
+    "author": "SweetLeaf®",
+    "source": "https://diabetesfoodhub.org/recipes/sugar-free-yogurt-parfait-fresh-berries"
   },
   {
     "title": "Green Goddess Hummus",
@@ -384,6 +448,22 @@
     "source": "https://hurstbeans.com/recipes/instant-pot-split-pea-soup"
   },
   {
+    "title": "Kale Pesto Salmon (Diabetes Friendly)",
+    "slug": "kale-pesto-salmon-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/kale-pesto-salmon-diabetes-friendly.html",
+    "author": "American Diabetes Association — Diabetes Food Hub",
+    "source": "https://diabetesfoodhub.org/recipes/kale-pesto-salmon"
+  },
+  {
+    "title": "Korean Lettuce Wraps (Diabetes Friendly)",
+    "slug": "korean-lettuce-wraps-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/korean-lettuce-wraps-diabetes-friendly.html",
+    "author": "American Diabetes Association — Diabetes Food Hub",
+    "source": "https://diabetesfoodhub.org/recipes/korean-lettuce-wraps"
+  },
+  {
     "title": "Lemon and Herb Roasted Potatoes",
     "slug": "lemon-and-herb-roasted-potatoes",
     "category": "Side Dishes",
@@ -392,12 +472,28 @@
     "source": "Adapted from bluezones.com recipe"
   },
   {
+    "title": "Lentil and Turkey Stuffed Peppers (Diabetes Friendly)",
+    "slug": "lentil-and-turkey-stuffed-peppers-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/lentil-and-turkey-stuffed-peppers-diabetes-friendly.html",
+    "author": "American Diabetes Association — Diabetes Food Hub",
+    "source": "https://diabetesfoodhub.org/recipes/lentil-and-turkey-stuffed-peppers"
+  },
+  {
     "title": "Lentil Soup Ikaria Sardinia",
     "slug": "lentil-soup-ikaria-sardinia",
     "category": "Soups & Stews",
     "path": "recipes/lentil-soup-ikaria-sardinia.html",
     "author": "BlueZones.com",
     "source": "Blue Zones Official Recipes"
+  },
+  {
+    "title": "Lentil Stew (Diabetes Friendly)",
+    "slug": "lentil-stew-diabetes-friendly",
+    "category": "Soups & Stews",
+    "path": "recipes/lentil-stew-diabetes-friendly.html",
+    "author": "Lara Rondinelli Hamilton, RD, LDN, CDE and Jennifer Bucko Lamplough",
+    "source": "https://diabetesfoodhub.org/recipes/lentil-stew"
   },
   {
     "title": "Lentils with Herbs",
@@ -478,6 +574,14 @@
     "path": "recipes/mediterranean-roasted-vegetables.html",
     "author": "BlueZones.com",
     "source": "Blue Zones Official Recipes"
+  },
+  {
+    "title": "Mediterranean Vegan Breakfast Bowl (Diabetes Friendly)",
+    "slug": "mediterranean-vegan-breakfast-bowl-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/mediterranean-vegan-breakfast-bowl-diabetes-friendly.html",
+    "author": "American Diabetes Association — Diabetes Food Hub",
+    "source": "https://diabetesfoodhub.org/recipes/mediterranean-vegan-breakfast-bowl"
   },
   {
     "title": "Miso Soup with Vegetables",
@@ -695,6 +799,22 @@
     "source": "Adapted from bluezones.com recipe"
   },
   {
+    "title": "Spicy Garlic Ginger Chicken (Diabetes Friendly)",
+    "slug": "spicy-garlic-ginger-chicken-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/spicy-garlic-ginger-chicken-diabetes-friendly.html",
+    "author": "Barbara Seelig-Brown",
+    "source": "https://diabetesfoodhub.org/recipes/spicy-garlic-ginger-chicken"
+  },
+  {
+    "title": "Spinach and Feta Egg White Omelet (Diabetes Friendly)",
+    "slug": "spinach-and-feta-egg-white-omelet-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/spinach-and-feta-egg-white-omelet-diabetes-friendly.html",
+    "author": "American Diabetes Association — Diabetes Food Hub",
+    "source": "https://diabetesfoodhub.org/recipes/spinach-and-feta-egg-white-omelet"
+  },
+  {
     "title": "Split Pea Soup With Ham",
     "slug": "split-pea-soup-with-ham",
     "category": "Soups & Stews",
@@ -764,6 +884,14 @@
     "source": "Inspired by The Picky, Athens, Greece — https://thepicky.gr/menu/"
   },
   {
+    "title": "Trinidadian Curry Vegetables (Diabetes Friendly)",
+    "slug": "trinidadian-curry-vegetables-diabetes-friendly",
+    "category": "Main Dishes",
+    "path": "recipes/trinidadian-curry-vegetables-diabetes-friendly.html",
+    "author": "Steven Petusevsky",
+    "source": "https://diabetesfoodhub.org/recipes/trinidadian-curry-vegetables"
+  },
+  {
     "title": "Turmeric Latte — Foamy Golden Milk",
     "slug": "turmeric-latte-foamy-golden-milk",
     "category": "Beverages",
@@ -794,6 +922,14 @@
     "path": "recipes/white-bean-vegetable-soup.html",
     "author": "BlueZones.com",
     "source": "Blue Zones Official Recipes"
+  },
+  {
+    "title": "White Bean Veggie Chili (Diabetes Friendly)",
+    "slug": "white-bean-veggie-chili-diabetes-friendly",
+    "category": "Soups & Stews",
+    "path": "recipes/white-bean-veggie-chili-diabetes-friendly.html",
+    "author": "American Diabetes Association — Diabetes Food Hub",
+    "source": "https://diabetesfoodhub.org/recipes/white-bean-veggie-chili"
   },
   {
     "title": "White Beans with Garlic and Olive Oil",
