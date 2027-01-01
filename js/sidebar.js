@@ -27,6 +27,91 @@
 
   if (!sidebar || !search) return;
 
+  // BEGIN MOBILE RECIPE NAVIGATION v1
+  // Recipe index keeps its directory visible. Individual recipes start in reading view.
+  const mobileRecipe = (() => {
+    if (all) return null;
+    const layout = document.querySelector('main.layout');
+    const browse = search.closest('aside.sidebar');
+    const nav = document.querySelector('.link-row');
+    if (!layout || !browse || browse.parentElement !== layout || !nav) return null;
+    const content = Array.from(layout.children).find(el => el !== browse && el.matches('section, article, div'));
+    if (!content || nav.querySelector('.recipe-mobile-browse')) return null;
+
+    const mq = window.matchMedia('(max-width: 600px), (max-width: 900px) and (pointer: coarse)');
+    const style = document.createElement('style');
+    style.textContent = `
+      .recipe-mobile-browse { display: none !important; }
+      @media screen and (max-width: 600px), screen and (max-width: 900px) and (pointer: coarse) {
+        html body[data-recipe-mobile-view] .link-row .recipe-mobile-browse {
+          display: inline-flex !important;
+          min-height: 44px;
+          height: auto;
+          line-height: 1.3;
+          padding: 9px 13px;
+          white-space: nowrap;
+          align-items: center;
+          justify-content: center;
+          flex: 0 0 auto;
+        }
+        html body[data-recipe-mobile-view="recipe"] .layout > .recipe-mobile-directory {
+          display: none !important;
+        }
+        html body[data-recipe-mobile-view="browse"] .layout > .recipe-mobile-content,
+        html body[data-recipe-mobile-view="browse"] > .page-footer {
+          display: none !important;
+        }
+        html body[data-recipe-mobile-view] .layout > .recipe-mobile-directory {
+          position: static;
+          max-height: none;
+          overflow: visible;
+        }
+        /* Prevent a new view from smoothly scrolling past the intended starting point. */
+        html.recipe-mobile-ready { scroll-behavior: auto !important; }
+      }
+      @media print {
+        .recipe-mobile-browse { display: none !important; }
+      }
+    `;
+    document.head.append(style);
+    browse.classList.add('recipe-mobile-directory');
+    content.classList.add('recipe-mobile-content');
+    if (!browse.id) browse.id = 'recipeBrowsePanel';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'recipe-mobile-browse';
+    button.setAttribute('aria-controls', browse.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.textContent = 'Browse Recipes';
+    nav.prepend(button);
+    document.body.dataset.recipeMobileView = 'recipe';
+    document.documentElement.classList.add('recipe-mobile-ready');
+
+    button.addEventListener('click', () => {
+      if (!mq.matches) return;
+      const isBrowsing = document.body.dataset.recipeMobileView === 'browse';
+      document.body.dataset.recipeMobileView = isBrowsing ? 'recipe' : 'browse';
+      button.setAttribute('aria-expanded', String(!isBrowsing));
+      button.textContent = isBrowsing ? 'Browse Recipes' : '← Back to recipe';
+      if (isBrowsing) {
+        const header = document.querySelector('.page-header');
+        if (header) header.scrollIntoView({ block: 'start', behavior: 'auto' });
+        else window.scrollTo(0, 0);
+      } else {
+        // Put the search box immediately below the sticky navigation without
+        // automatically opening the iPhone keyboard. scrollIntoView also works
+        // when the recipe is embedded in the Home Server's page viewer.
+        browse.style.scrollMarginTop = (nav.getBoundingClientRect().height + 8) + 'px';
+        browse.scrollIntoView({ block: 'start', behavior: 'auto' });
+      }
+    });
+    // If an iPhone rotates to the desktop layout and then back, keep the current view.
+    return mq;
+  })();
+  // END MOBILE RECIPE NAVIGATION v1
+
+
   const collapseByDefault = document.body.dataset.sidebarCollapsed === "true";
 
   async function fetchJsonWithFallbacks(urls) {
@@ -132,7 +217,7 @@
 
       if (isRecipePage && q.length === 0) {
         const currentLink = sidebar.querySelector('a[aria-current="page"]');
-        if (currentLink) {
+        if (currentLink && !(mobileRecipe && mobileRecipe.matches)) {
           currentLink.scrollIntoView({ block: "center" });
         }
       }
