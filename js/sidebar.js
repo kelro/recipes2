@@ -173,16 +173,80 @@
         .replaceAll("'", "&#39;");
     }
 
+    // BEGIN EXPANDED RECIPE SEARCH v1
+    // Metadata is available immediately; ingredients are indexed only when needed.
+    // Nothing is written to the recipe catalog, and every new page load sees new recipes.
+    const normalizeSearch = value => String(value ?? "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+    const metadata = new Map(items.map(r => [r, normalizeSearch([
+      r.title, r.slug, r.author, r.category || "Uncategorized", r.source
+    ].filter(Boolean).join(" "))]));
+    const pageIndex = new Map();
+    let ingredientState = "idle";
+    let ingredientFailures = 0;
+
+    function recipeMatches(r, terms) {
+      if (!terms.length) return true;
+      const haystack = (metadata.get(r) || "") + " " + (pageIndex.get(r) || "");
+      return terms.every(term => haystack.includes(term));
+    }
+
+    async function loadRecipeSearchText(r) {
+      const url = new URL(linkPrefix + r.path, location.href);
+      const recipeDirectory = new URL(linkPrefix + "recipes/", location.href);
+      if (url.origin !== location.origin || !url.pathname.startsWith(recipeDirectory.pathname)
+          || !url.pathname.endsWith(".html")) throw new Error("Unexpected recipe path");
+
+      // Let the server revalidate cached recipe pages so edits remain searchable.
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(url.href, { cache: "no-cache", signal: controller.signal });
+        if (!response.ok) throw new Error("Recipe could not be loaded");
+        const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+        const ingredientText = Array.from(doc.querySelectorAll(".ingredients")).map(section => {
+          const list = Array.from(section.querySelectorAll("li"));
+          return list.length ? list.map(li => li.textContent).join(" ") : section.textContent;
+        }).join(" ");
+        // Older recipes sometimes list the author only in the footer.
+        const footerFields = Array.from(doc.querySelectorAll(".page-footer .footer-note span"))
+          .map(span => span.textContent).join(" ");
+        pageIndex.set(r, normalizeSearch(ingredientText + " " + footerFields));
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function indexIngredients() {
+      if (ingredientState !== "idle") return;
+      ingredientState = "loading";
+      let next = 0;
+      // Bound concurrent requests to keep the iPhone and local web server responsive.
+      async function worker() {
+        while (next < items.length) {
+          const recipe = items[next++];
+          try { await loadRecipeSearchText(recipe); }
+          catch (_) { ingredientFailures++; }
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(6, items.length) }, worker));
+      ingredientState = "done";
+      if (search.value.trim()) render(search.value);
+    }
+
+    search.placeholder = "Search title, author, ingredient…";
+    search.setAttribute("aria-label", "Search recipes by title, author, ingredient, category, or source");
+    // END EXPANDED RECIPE SEARCH v1
+
     function render(filterText = "") {
-      const q = filterText.trim().toLowerCase();
+      const q = normalizeSearch(filterText);
+      const terms = q ? q.split(/\s+/) : [];
 
       sidebar.innerHTML =
         cats.map((cat) => {
-          const rows = byCat.get(cat).filter(r =>
-            !q ||
-            (r.title || "").toLowerCase().includes(q) ||
-            (r.slug || "").toLowerCase().includes(q)
-          );
+          const rows = byCat.get(cat).filter(r => recipeMatches(r, terms));
 
           if (!rows.length) return "";
 
@@ -213,7 +277,13 @@
               </div>
             </details>
           `;
-        }).join("") || `<div class="text-muted">No matches.</div>`;
+        }).join("") || (q && ingredientState === "loading" ? "" : `<div class="text-muted">No matches.</div>`);
+
+      if (q && ingredientState === "loading") {
+        sidebar.insertAdjacentHTML("beforeend", '<div class="text-muted" role="status">Checking ingredients…</div>');
+      } else if (q && ingredientFailures) {
+        sidebar.insertAdjacentHTML("beforeend", '<div class="text-muted" role="status">Some recipe pages could not be checked. Ingredient results may be incomplete.</div>');
+      }
 
       if (isRecipePage && q.length === 0) {
         const currentLink = sidebar.querySelector('a[aria-current="page"]');
@@ -237,8 +307,12 @@
       `;
     }
 
-    search.addEventListener("input", () => render(search.value));
-    render();
+    search.addEventListener("input", () => {
+      if (normalizeSearch(search.value) && ingredientState === "idle") indexIngredients();
+      render(search.value);
+    });
+    if (normalizeSearch(search.value)) indexIngredients();
+    render(search.value);
 
   } catch (err) {
     console.error(err);
